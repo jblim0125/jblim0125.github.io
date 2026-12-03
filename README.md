@@ -2,7 +2,7 @@
 
 개인 기술 블로그 <https://jblim0125.github.io> 의 소스 저장소다.
 [Jekyll](https://jekyllrb.com/) 과 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 테마(gem 방식, 7.3)로 만들었고,
-`gh-pages` 브랜치에 push 하면 GitHub Actions 가 빌드해 GitHub Pages 로 배포한다.
+`main` 브랜치에 push 하면 GitHub Actions 가 빌드해 GitHub Pages 로 배포한다.
 
 ## 1. 로컬 실행
 
@@ -114,7 +114,7 @@ tags: [Python, Logging]
 
 1. `make serve` (초안이면 `make drafts`) 로 화면을 확인한다.
 2. `make test` 로 깨진 링크·이미지가 없는지 확인한다.
-3. `gh-pages` 브랜치에 커밋하고 push 한다.
+3. `main` 브랜치에 커밋하고 push 한다.
 4. GitHub 저장소의 Actions 탭에서 `Build and Deploy` 가 성공했는지 확인한다.
 
 ## 3. 폴더 구조
@@ -142,7 +142,7 @@ Chirpy 를 gem 으로 쓰기 때문에 레이아웃, include, 스타일 파일�
 
 ## 4. 배포
 
-`gh-pages` 브랜치에 push 하면 `.github/workflows/pages-deploy.yml` 이 다음을 실행한다.
+`main` 브랜치에 push 하면 `.github/workflows/pages-deploy.yml` 이 다음을 실행한다.
 
 1. Ruby 3.4 로 production 빌드
 2. html-proofer 로 내부 링크·이미지 검사 (`make test` 와 같은 검사)
