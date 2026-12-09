@@ -5,6 +5,7 @@ author: jblim0125
 date: 2026-12-09
 category: 2026
 tags: [Rust, Python, API, Testing, AI]
+mermaid: true
 ---
 
 ## 요약
@@ -24,6 +25,43 @@ Messages API는 요청을 검증하고, 모델이 읽을 프롬프트를 구성�
 ## 모델은 한 번만 실행하고 양쪽을 비교한다
 
 섀도 트래픽(shadow traffic)은 고객에게 응답하는 경로를 유지하면서, 같은 요청을 새 구현에도 보내 동작을 비교하는 방식이다. Anthropic은 모델 호출 전에는 검증 결과와 프롬프트 구성 등을 비교했다. 호출 뒤에는 운영 경로에서 생성한 토큰을 Rust 구현에 재생해 응답 처리를 비교했다. 고객의 사용 한도와 요금에도 요청이 한 번만 반영되도록 했다.
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 38
+    padding: 10
+---
+flowchart TB
+    accTitle: Python과 Rust의 섀도 트래픽 비교
+    accDescr: 같은 요청을 두 구현에 보내 검증 결과와 프롬프트를 비교한다. Python 경로에서만 모델을 호출하고 생성된 토큰을 Rust에 재생해 응답과 사용량을 비교한다. 고객 응답과 과금은 Python 경로에서 처리한다.
+
+    request(["실제 고객 요청"])
+    request --> pythonInput["Python 운영 경로<br/>요청 검증 · 프롬프트 구성"]
+    request -->|"같은 요청 복제"| rustInput["Rust 섀도 경로<br/>요청 검증 · 프롬프트 구성"]
+
+    pythonInput -.-> inputCheck(["입력 비교<br/>검증 결과 · 프롬프트"])
+    rustInput -.-> inputCheck
+    pythonInput --> model["Claude 모델 호출 · 1회"]
+
+    model -->|"생성 토큰"| pythonOutput["Python 응답 처리<br/>스트리밍 · 사용량 계산"]
+    model -->|"같은 토큰 재생"| rustOutput["Rust 응답 처리<br/>스트리밍 · 사용량 계산"]
+    pythonOutput -.-> outputCheck(["출력 비교<br/>응답 스트림 · 사용량"])
+    rustOutput -.-> outputCheck
+    pythonOutput --> customer(["고객 응답 · 과금 1회"])
+
+    classDef python fill:#e8f1fc,stroke:#3869a2,color:#102a43
+    classDef rust fill:#fff1e5,stroke:#a34e1d,color:#44240f
+    classDef comparison fill:#eee9fb,stroke:#6854a4,color:#2b1d59
+    class pythonInput,pythonOutput python
+    class rustInput,rustOutput rust
+    class inputCheck,outputCheck comparison
+    linkStyle default stroke:#64748b,stroke-width:1.7px
+```
+
+실선은 요청과 응답의 흐름을, 점선은 두 구현의 결과를 대조하는 지점을 나타낸다.
 
 예를 들어 두 API에 동일한 도구 호출 토큰을 넣었는데 한쪽 스트림에서만 도구 호출이 빠진다면, 모델이 어떤 답을 골랐는지 따질 필요 없이 응답 처리부터 살펴볼 수 있다. 같은 원리로 모델 호출 전 프롬프트가 다르면, 고객에게 전달된 답변이 우연히 비슷하더라도 입력 처리에서 확인할 문제가 생긴다. 하나의 최종 응답만 보면 뒤섞이는 두 질문을, 모델 호출을 경계로 따로 확인할 수 있다.
 
